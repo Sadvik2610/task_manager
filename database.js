@@ -1,0 +1,28 @@
+import sqlite3 from 'sqlite3';
+import { open } from 'sqlite';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export const dbPromise = open({
+  filename: path.join(__dirname, '../../task_tracker.db'),
+  driver: sqlite3.Database
+});
+
+// Ensure table exists
+(async () => {
+  const db = await dbPromise;
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS tasks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT,
+      priority TEXT CHECK(priority IN ('Low','Medium','High')) NOT NULL DEFAULT 'Medium',
+      due_date TEXT NOT NULL,
+      status TEXT CHECK(status IN ('Open','In Progress','Done')) NOT NULL DEFAULT 'Open',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+})();
